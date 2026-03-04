@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>Products — BizTrack</title>
+    <link rel="shortcut icon" type="image/png" href="infrastructure.png">
+    <link rel="stylesheet" href="css/shared.css">
+</head>
+
+<body>
+
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-logo">
+                <div class="logo-icon">📦</div>
+                <div class="logo-text">Biz<span>Track</span></div>
+            </div>
+            <nav class="sidebar-nav">
+                <span class="nav-label">Main</span>
+                <a href="dashboard.html" class="nav-link"><span class="nav-icon">📊</span> Dashboard</a>
+                <a href="products.html" class="nav-link active"><span class="nav-icon">📦</span> Products</a>
+                <a href="customers.html" class="nav-link"><span class="nav-icon">👥</span> Customers</a>
+                <a href="billing.html" class="nav-link"><span class="nav-icon">🧾</span> Billing</a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-chip">
+                    <div class="avatar" id="sidebar-avatar">?</div>
+                    <div class="user-info">
+                        <div class="user-name" id="sidebar-user-name">Loading…</div>
+                        <div class="user-role" id="sidebar-user-role"></div>
+                    </div>
+                </div>
+                <button class="btn btn-ghost w-full logout-btn" style="font-size:0.82rem">🚪 Log Out</button>
+            </div>
+        </aside>
+
+        <div class="main-content">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button class="hamburger" id="hamburger">☰</button>
+                    <span class="page-title">Products</span>
+                </div>
+                <div class="topbar-right">
+                    <button class="theme-toggle">☀️</button>
+                </div>
+            </header>
+
+            <main class="page-content">
+                <div class="page-header">
+                    <div>
+                        <h1>Products</h1>
+                        <p>Manage your product catalog — add, edit or remove products.</p>
+                    </div>
+                    <button class="btn btn-primary" id="addProductBtn">+ Add Product</button>
+                </div>
+
+                <div class="card">
+                    <div class="card-header" style="flex-wrap:wrap;gap:12px">
+                        <div class="search-bar">
+                            <span class="search-icon">🔍</span>
+                            <input type="text" id="productSearch" placeholder="Search products…">
+                        </div>
+                        <span class="text-muted" style="font-size:.85rem" id="productCount"></span>
+                    </div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Product Name</th>
+                                    <th>Size / Variant</th>
+                                    <th>Regular Price</th>
+                                    <th>Added On</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="productTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- ADD / EDIT MODAL -->
+    <div class="modal-overlay" id="productModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 class="modal-title" id="productModalTitle">Add Product</h3>
+                <button class="modal-close" onclick="Modal.close('productModal')">✕</button>
+            </div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="p_name">Product Name <span class="required">*</span></label>
+                    <input type="text" id="p_name" placeholder="e.g. Cotton T-Shirt" maxlength="120">
+                    <span class="field-error" id="p_nameErr"></span>
+                </div>
+                <div class="form-group">
+                    <label for="p_size">Size / Variant</label>
+                    <input type="text" id="p_size" placeholder="e.g. S / M / L / XL / Free Size / 500ml">
+                </div>
+                <div class="form-group">
+                    <label for="p_price">Regular Price (₹) <span class="required">*</span></label>
+                    <input type="number" id="p_price" placeholder="0.00" min="0" step="0.01">
+                    <span class="field-error" id="p_priceErr"></span>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" onclick="Modal.close('productModal')">Cancel</button>
+                <button class="btn btn-primary" id="saveProductBtn">Save Product</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-container"></div>
+
+    <!-- Google Identity Services -->
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+
+    <script src="js/storage.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/ui.js"></script>
+    <script>
+        if (!Auth.guard()) throw new Error('not authed');
+        Theme.init();
+        Sidebar.init();
+        initSidebarUser();
+        guardPageshow();
+        Auth.ensureSync();
+
+        let editingId = null;
+        let allProducts = [];
+
+        function loadProducts() {
+            allProducts = Storage.getProducts();
+            renderProducts(allProducts);
+            document.getElementById('productCount').textContent = `${allProducts.length} product${allProducts.length !== 1 ? 's' : ''}`;
+        }
+
+        function renderProducts(list) {
+            const tbody = document.getElementById('productTableBody');
+            if (list.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6"><div class="empty-table"><div class="empty-icon">📦</div><p>No products yet. Click "Add Product" to get started.</p></div></td></tr>`;
+                return;
+            }
+            tbody.innerHTML = list.map((p, i) => `
+      <tr>
+        <td data-label="#" class="text-muted" style="font-size:.8rem">${i + 1}</td>
+        <td data-label="Name"><strong>${p.name}</strong></td>
+        <td data-label="Size">${p.size ? `<span class="badge badge-gray">${p.size}</span>` : '<span class="text-muted">—</span>'}</td>
+        <td data-label="Price" class="font-semibold">${formatCurrency(p.price)}</td>
+        <td data-label="Added" class="text-muted" style="font-size:.82rem">${formatDate(p.createdAt)}</td>
+        <td data-label="Actions">
+          <div class="btn-group">
+            <button class="btn btn-sm btn-secondary" onclick="openEdit('${p.id}')">✏️ Edit</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteProduct('${p.id}', '${p.name.replace(/'/g, "\\'")}')">🗑️</button>
+          </div>
+        </td>
+      </tr>`).join('');
+        }
+
+        document.getElementById('productSearch').addEventListener('input', function () {
+            const q = this.value.toLowerCase();
+            renderProducts(allProducts.filter(p =>
+                p.name.toLowerCase().includes(q) || (p.size || '').toLowerCase().includes(q)
+            ));
+        });
+
+        document.getElementById('addProductBtn').addEventListener('click', () => {
+            editingId = null;
+            document.getElementById('productModalTitle').textContent = 'Add Product';
+            document.getElementById('p_name').value = '';
+            document.getElementById('p_size').value = '';
+            document.getElementById('p_price').value = '';
+            document.getElementById('p_nameErr').textContent = '';
+            document.getElementById('p_priceErr').textContent = '';
+            document.getElementById('saveProductBtn').textContent = 'Save Product';
+            Modal.open('productModal');
+        });
+
+        function openEdit(id) {
+            const p = allProducts.find(x => x.id === id);
+            if (!p) return;
+            editingId = id;
+            document.getElementById('productModalTitle').textContent = 'Edit Product';
+            document.getElementById('p_name').value = p.name;
+            document.getElementById('p_size').value = p.size || '';
+            document.getElementById('p_price').value = p.price;
+            document.getElementById('p_nameErr').textContent = '';
+            document.getElementById('p_priceErr').textContent = '';
+            document.getElementById('saveProductBtn').textContent = 'Save Changes';
+            Modal.open('productModal');
+        }
+
+        document.getElementById('saveProductBtn').addEventListener('click', () => {
+            const name = document.getElementById('p_name').value.trim();
+            const size = document.getElementById('p_size').value.trim();
+            const price = parseFloat(document.getElementById('p_price').value);
+            let valid = true;
+
+            document.getElementById('p_nameErr').textContent = '';
+            document.getElementById('p_priceErr').textContent = '';
+
+            if (!name) { document.getElementById('p_nameErr').textContent = 'Product name is required.'; valid = false; }
+            if (isNaN(price) || price < 0) { document.getElementById('p_priceErr').textContent = 'Enter a valid price.'; valid = false; }
+            if (!valid) return;
+
+            if (editingId) {
+                Storage.updateProduct(editingId, { name, size, price });
+                Toast.success('Product updated successfully!');
+            } else {
+                Storage.addProduct({ name, size, price });
+                Toast.success('Product added successfully!');
+            }
+
+            Modal.close('productModal');
+            loadProducts();
+        });
+
+        function deleteProduct(id, name) {
+            Modal.confirm('Delete Product', `Are you sure you want to delete "<strong>${name}</strong>"? This cannot be undone.`, () => {
+                Storage.deleteProduct(id);
+                Toast.success('Product deleted.');
+                loadProducts();
+            });
+        }
+
+        window.openEdit = openEdit;
+        window.deleteProduct = deleteProduct;
+
+        loadProducts();
+    </script>
+</body>
+
+</html>

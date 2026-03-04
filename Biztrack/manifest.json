@@ -1,0 +1,21 @@
+{
+  "name": "BizTrack",
+  "short_name": "BizTrack",
+  "description": "Smart seller dashboard to manage products, customers and billing",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#0f1117",
+  "theme_color": "#6c63ff",
+  "icons": [
+    {
+      "src": "infrastructure.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "infrastructure.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

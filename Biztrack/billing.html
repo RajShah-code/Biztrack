@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>Billing — BizTrack</title>
+    <link rel="shortcut icon" type="image/png" href="infrastructure.png">
+    <link rel="stylesheet" href="css/shared.css">
+    <style>
+        .billing-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 900px) {
+            .billing-grid {
+                grid-template-columns: 1fr;
+            }
+
+            #billSummary {
+                position: static;
+            }
+        }
+
+        .item-row {
+            display: grid;
+            grid-template-columns: 2fr 1.4fr 1.3fr 0.7fr 1.1fr 34px;
+            gap: 8px;
+            align-items: end;
+            padding: 14px;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 680px) {
+            .item-row {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .item-row>*:nth-child(5) {
+                grid-column: 1 / -1;
+            }
+
+            .item-row>*:nth-child(6) {
+                grid-column: 1 / -1;
+            }
+        }
+
+        .remove-row {
+            background: none;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            color: var(--danger);
+            cursor: pointer;
+            padding: 8px;
+            font-size: .85rem;
+            height: 38px;
+            width: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background .2s;
+            align-self: end;
+        }
+
+        .remove-row:hover {
+            background: rgba(244, 63, 94, .1);
+        }
+
+        .row-total {
+            font-weight: 700;
+            color: var(--success);
+            font-size: .92rem;
+            padding: 10px 0;
+            align-self: end;
+        }
+
+        #billSummary {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 22px;
+            position: sticky;
+            top: 80px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            font-size: .9rem;
+            color: var(--text-muted);
+        }
+
+        .summary-row.grand {
+            border-top: 1.5px solid var(--border);
+            margin-top: 10px;
+            padding-top: 14px;
+            font-size: 1.1rem;
+            color: var(--text);
+            font-weight: 700;
+        }
+
+        .summary-row.grand .value {
+            color: var(--success);
+            font-size: 1.3rem;
+        }
+
+        .bill-header-card,
+        .items-section {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 22px;
+            margin-bottom: 20px;
+        }
+
+        .items-col-labels {
+            display: grid;
+            grid-template-columns: 2fr 1.4fr 1.3fr 0.7fr 1.1fr 34px;
+            gap: 8px;
+            padding: 0 14px;
+            margin-bottom: 6px;
+        }
+
+        .items-col-labels span {
+            font-size: .7rem;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        @media (max-width: 680px) {
+            .items-col-labels {
+                display: none;
+            }
+        }
+
+        .new-customer-form {
+            background: var(--surface2);
+            border: 1px dashed var(--border);
+            border-radius: 10px;
+            padding: 16px;
+            margin-top: 12px;
+            display: none;
+        }
+
+        .new-customer-form.show {
+            display: block;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-logo">
+                <div class="logo-icon">📦</div>
+                <div class="logo-text">Biz<span>Track</span></div>
+            </div>
+            <nav class="sidebar-nav">
+                <span class="nav-label">Main</span>
+                <a href="dashboard.html" class="nav-link"><span class="nav-icon">📊</span> Dashboard</a>
+                <a href="products.html" class="nav-link"><span class="nav-icon">📦</span> Products</a>
+                <a href="customers.html" class="nav-link"><span class="nav-icon">👥</span> Customers</a>
+                <a href="billing.html" class="nav-link active"><span class="nav-icon">🧾</span> Billing</a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-chip">
+                    <div class="avatar" id="sidebar-avatar">?</div>
+                    <div class="user-info">
+                        <div class="user-name" id="sidebar-user-name">Loading…</div>
+                        <div class="user-role" id="sidebar-user-role"></div>
+                    </div>
+                </div>
+                <button class="btn btn-ghost w-full logout-btn" style="font-size:0.82rem">🚪 Log Out</button>
+            </div>
+        </aside>
+
+        <div class="main-content">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button class="hamburger" id="hamburger">☰</button>
+                    <span class="page-title">New Bill</span>
+                </div>
+                <div class="topbar-right">
+                    <button class="theme-toggle">☀️</button>
+                </div>
+            </header>
+
+            <main class="page-content">
+                <div class="page-header">
+                    <div>
+                        <h1>Create Bill</h1>
+                        <p>Select a customer, add products, and submit the bill.</p>
+                    </div>
+                </div>
+
+                <div class="billing-grid">
+                    <!-- LEFT: FORM -->
+                    <div>
+                        <!-- Bill Header Card -->
+                        <div class="bill-header-card">
+                            <h2 class="card-title" style="margin-bottom:18px">Bill Details</h2>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="billNo">Bill No. <span class="required">*</span></label>
+                                    <input type="text" id="billNo" placeholder="BILL-20240301-1234">
+                                </div>
+                                <div class="form-group">
+                                    <label for="billDate">Date</label>
+                                    <input type="date" id="billDate">
+                                </div>
+                            </div>
+
+                            <!-- Customer Typeahead -->
+                            <div class="form-group" style="margin-top:14px">
+                                <label>Customer <span class="required">*</span></label>
+                                <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start">
+                                    <div style="flex:1;min-width:180px;position:relative">
+                                        <input type="text" id="customerInput" placeholder="Type customer name…"
+                                            autocomplete="off">
+                                        <div class="typeahead-list hidden" id="customerList"></div>
+                                    </div>
+                                    <input type="hidden" id="customerIdHidden">
+                                    <button class="btn btn-ghost btn-sm" id="newCustomerToggle" type="button">+
+                                        New</button>
+                                </div>
+                                <span class="field-error" id="customerSelectErr"></span>
+                            </div>
+
+                            <!-- Inline new customer form -->
+                            <div class="new-customer-form" id="newCustomerForm">
+                                <p
+                                    style="font-size:.8rem;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:12px">
+                                    Quick Add Customer</p>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>Name <span class="required">*</span></label>
+                                        <input type="text" id="nc_name" placeholder="Customer name">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Location</label>
+                                        <input type="text" id="nc_location" placeholder="City / Area">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Phone</label>
+                                        <input type="tel" id="nc_phone" placeholder="Phone number" maxlength="10"
+                                            pattern="[0-9]{10}">
+                                        <span class="field-error" id="nc_phoneErr"></span>
+                                    </div>
+                                </div>
+                                <div style="display:flex;gap:8px;margin-top:10px">
+                                    <button class="btn btn-primary btn-sm" id="saveNewCustomerBtn">Save &amp;
+                                        Select</button>
+                                    <button class="btn btn-ghost btn-sm" id="cancelNewCustomerBtn">Cancel</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Items Section -->
+                        <div class="items-section">
+                            <div
+                                style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+                                <h2 class="card-title">Items / Products</h2>
+                                <button class="btn btn-secondary btn-sm" id="addRowBtn">+ Add Row</button>
+                            </div>
+
+                            <div class="items-col-labels">
+                                <span>Product Name</span><span>Size</span><span>Unit Price
+                                    (Rs.)</span><span>Qty</span><span>Total</span><span></span>
+                            </div>
+
+                            <div id="itemsContainer"></div>
+                            <p class="text-muted" style="font-size:.82rem;margin-top:10px" id="noItemsMsg">Click "Add
+                                Row" to add products.</p>
+                        </div>
+                    </div>
+
+                    <!-- RIGHT: SUMMARY -->
+                    <div>
+                        <div id="billSummary">
+                            <h2 class="card-title" style="margin-bottom:18px">Bill Summary</h2>
+                            <div id="itemSummaryList">
+                                <p class="text-muted" style="font-size:.85rem;text-align:center;padding:16px 0">No items
+                                    added yet.</p>
+                            </div>
+                            <div class="summary-row grand">
+                                <span>Grand Total</span>
+                                <span class="value" id="grandTotalDisplay">₹0.00</span>
+                            </div>
+                            <div style="margin-top:22px;display:flex;flex-direction:column;gap:10px">
+                                <button class="btn btn-primary" id="submitBillBtn" style="width:100%">✅ Submit
+                                    Bill</button>
+                                <button class="btn btn-ghost" id="downloadPdfBtn" style="width:100%" disabled>📄
+                                    Download PDF</button>
+                            </div>
+                            <div id="successBox" class="hidden"
+                                style="margin-top:18px;padding:16px;background:rgba(34,211,164,.1);border:1px solid var(--success);border-radius:10px;text-align:center">
+                                <p style="color:var(--success);font-weight:600;margin-bottom:8px">✅ Bill Submitted!</p>
+                                <p style="font-size:.82rem;color:var(--text-muted)" id="successBillNo"></p>
+                                <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px">
+                                    <button class="btn btn-primary btn-sm" onclick="resetBill()">Create New
+                                        Bill</button>
+                                    <a href="customers.html" class="btn btn-ghost btn-sm">View Customers</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <div id="toast-container"></div>
+
+    <!-- Google Identity Services -->
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+
+    <script src="js/storage.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"
+        crossorigin="anonymous"></script>
+    <script>
+        if (!Auth.guard()) throw new Error('not authed');
+        Theme.init();
+        Sidebar.init();
+        initSidebarUser();
+        guardPageshow();
+        Auth.ensureSync();
+
+        let products = [];
+        let customers = [];
+        let rows = [];
+        let submittedBill = null;
+
+        // ---- Init ----
+        function init() {
+            products = Storage.getProducts();
+            customers = Storage.getCustomers();
+
+            document.getElementById('billNo').value = generateBillNo();
+            document.getElementById('billDate').value = new Date().toISOString().split('T')[0];
+
+            initCustomerTypeahead();
+
+            // Pre-select customer from URL param
+            const cid = new URLSearchParams(window.location.search).get('cid');
+            if (cid) {
+                const c = customers.find(x => x.id === cid);
+                if (c) {
+                    document.getElementById('customerInput').value = c.name;
+                    document.getElementById('customerIdHidden').value = cid;
+                }
+            }
+
+            renderRows();
+            addRow();
+        }
+
+        // ---- Customer Typeahead ----
+        let custActiveIdx = -1;
+        let custFiltered = [];
+
+        function initCustomerTypeahead() {
+            const input = document.getElementById('customerInput');
+            const listEl = document.getElementById('customerList');
+            const hiddenId = document.getElementById('customerIdHidden');
+
+            input.addEventListener('input', () => {
+                hiddenId.value = '';
+                custActiveIdx = -1;
+                const q = input.value.trim().toLowerCase();
+                custFiltered = q
+                    ? customers.filter(c => c.name.toLowerCase().startsWith(q)).slice(0, 10)
+                    : [];
+                renderCustomerList(listEl);
+            });
+
+            input.addEventListener('focus', () => {
+                if (input.value.trim()) input.dispatchEvent(new Event('input'));
+            });
+
+            input.addEventListener('keydown', (e) => {
+                if (listEl.classList.contains('hidden') || !custFiltered.length) return;
+                if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    custActiveIdx = Math.min(custActiveIdx + 1, custFiltered.length - 1);
+                    highlightCustomerItem(listEl);
+                } else if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    custActiveIdx = Math.max(custActiveIdx - 1, 0);
+                    highlightCustomerItem(listEl);
+                } else if (e.key === 'Enter') {
+                    e.preventDefault();
+                    // If only 1 result or user has highlighted one, pick it
+                    const idx = custFiltered.length === 1 ? 0 : custActiveIdx;
+                    if (idx >= 0 && custFiltered[idx]) {
+                        input.value = custFiltered[idx].name;
+                        hiddenId.value = custFiltered[idx].id;
+                        listEl.classList.add('hidden');
+                        custFiltered = [];
+                        custActiveIdx = -1;
+                    }
+                } else if (e.key === 'Escape') {
+                    listEl.classList.add('hidden');
+                }
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('#customerInput') && !e.target.closest('#customerList')) {
+                    listEl.classList.add('hidden');
+                }
+            });
+        }
+
+        function renderCustomerList(listEl) {
+            if (!custFiltered.length) { listEl.classList.add('hidden'); return; }
+            listEl.innerHTML = custFiltered.map((c, i) =>
+                `<div class="typeahead-item${i === custActiveIdx ? ' active' : ''}" data-ci="${i}">${c.name}${c.location ? ' <span style="color:var(--text-muted);font-size:.8rem">\u00B7 ' + c.location + '</span>' : ''}</div>`
+            ).join('');
+            listEl.classList.remove('hidden');
+
+            const input = document.getElementById('customerInput');
+            const hiddenId = document.getElementById('customerIdHidden');
+            listEl.querySelectorAll('[data-ci]').forEach((el) => {
+                el.addEventListener('mousedown', (e) => {
+                    e.preventDefault();
+                    const cust = custFiltered[+el.dataset.ci];
+                    if (!cust) return;
+                    input.value = cust.name;
+                    hiddenId.value = cust.id;
+                    listEl.classList.add('hidden');
+                });
+            });
+        }
+
+        function highlightCustomerItem(listEl) {
+            listEl.querySelectorAll('[data-ci]').forEach((el, i) => {
+                el.classList.toggle('active', i === custActiveIdx);
+            });
+        }
+
+        // ---- Item Rows ----
+        function addRow() {
+            rows.push({ id: Date.now(), productName: '', size: '', unitPrice: 0, qty: 1, total: 0, selectedProductId: '' });
+            renderRows();
+            document.getElementById('noItemsMsg').style.display = 'none';
+        }
+
+        function removeRow(id) {
+            rows = rows.filter(r => r.id !== id);
+            renderRows();
+            updateSummary();
+            if (!rows.length) document.getElementById('noItemsMsg').style.display = 'block';
+        }
+
+        /** Get all unique product names */
+        function getProductNames() {
+            return [...new Set(products.map(p => p.name))].sort();
+        }
+
+        /** Get products with a specific name (for size options) */
+        function getProductsByName(name) {
+            return products.filter(p => p.name === name);
+        }
+
+        function renderRows() {
+            const container = document.getElementById('itemsContainer');
+            container.innerHTML = rows.map(row => buildRowHTML(row)).join('');
+            // Attach event listeners for typeahead & size changes
+            rows.forEach(row => attachRowListeners(row.id));
+        }
+
+        function buildRowHTML(row) {
+            const matching = row.productName ? getProductsByName(row.productName) : [];
+            const multiSize = matching.length > 1;
+            const sizeOptions = multiSize
+                ? `<select id="sizeSelect_${row.id}" onchange="onSizeSelect(${row.id},this.value)">
+           <option value="">— Size —</option>
+           ${matching.map(p => `<option value="${p.id}" ${row.selectedProductId === p.id ? 'selected' : ''}>${p.size || '—'}</option>`).join('')}
+         </select>`
+                : `<input type="text" id="sizeInput_${row.id}" value="${row.size || ''}" placeholder="Size / Variant"
+           oninput="updateRowField(${row.id},'size',this.value)">`;
+
+            return `<div class="item-row" id="row_${row.id}">
+      <div class="form-group" style="margin:0;position:relative">
+        <label style="font-size:.7rem">Product Name</label>
+        <input type="text" id="pnInput_${row.id}" placeholder="Type to search…"
+          value="${row.productName || ''}" autocomplete="off">
+        <div class="typeahead-list hidden" id="pnList_${row.id}"></div>
+      </div>
+      <div class="form-group" style="margin:0">
+        <label style="font-size:.7rem">Size</label>
+        <div id="sizeContainer_${row.id}">${sizeOptions}</div>
+      </div>
+      <div class="form-group" style="margin:0">
+        <label style="font-size:.7rem">Unit Price (Rs.)</label>
+        <input type="number" id="priceInput_${row.id}" value="${row.unitPrice || 0}" min="0" step="0.01"
+          oninput="updateRowField(${row.id},'unitPrice',parseFloat(this.value)||0);calcRow(${row.id})">
+      </div>
+      <div class="form-group" style="margin:0">
+        <label style="font-size:.7rem">Qty</label>
+        <input type="number" id="qtyInput_${row.id}" value="${row.qty || 1}" min="1" step="1"
+          oninput="updateRowField(${row.id},'qty',parseInt(this.value)||1);calcRow(${row.id})">
+      </div>
+      <div style="align-self:end">
+        <label style="font-size:.7rem;display:block">Total</label>
+        <div class="row-total" id="rowTotal_${row.id}">${formatCurrency(row.total || 0)}</div>
+      </div>
+      <button class="remove-row" onclick="removeRow(${row.id})" title="Remove">✕</button>
+    </div>`;
+        }
+
+        function attachRowListeners(rowId) {
+            const input = document.getElementById(`pnInput_${rowId}`);
+            const listEl = document.getElementById(`pnList_${rowId}`);
+            if (!input || !listEl) return;
+
+            const names = getProductNames();
+            let pnFiltered = [];
+            let pnActiveIdx = -1;
+
+            input.addEventListener('input', () => {
+                pnActiveIdx = -1;
+                const q = input.value.trim().toLowerCase();
+                pnFiltered = q ? names.filter(n => n.toLowerCase().startsWith(q)).slice(0, 10) : [];
+                if (!pnFiltered.length) { listEl.classList.add('hidden'); return; }
+                listEl.innerHTML = pnFiltered.map((n, i) => `<div class="typeahead-item" data-name="${n}">${n}</div>`).join('');
+                listEl.classList.remove('hidden');
+            });
+
+            input.addEventListener('keydown', (e) => {
+                const items = listEl.querySelectorAll('[data-name]');
+                if (listEl.classList.contains('hidden') || !items.length) return;
+                if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    pnActiveIdx = Math.min(pnActiveIdx + 1, items.length - 1);
+                    items.forEach((el, i) => el.classList.toggle('active', i === pnActiveIdx));
+                } else if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    pnActiveIdx = Math.max(pnActiveIdx - 1, 0);
+                    items.forEach((el, i) => el.classList.toggle('active', i === pnActiveIdx));
+                } else if (e.key === 'Enter') {
+                    e.preventDefault();
+                    const idx = pnFiltered.length === 1 ? 0 : pnActiveIdx;
+                    if (idx >= 0 && pnFiltered[idx]) {
+                        input.value = pnFiltered[idx];
+                        listEl.classList.add('hidden');
+                        selectProductName(rowId, pnFiltered[idx]);
+                        pnFiltered = [];
+                        pnActiveIdx = -1;
+                    }
+                } else if (e.key === 'Escape') {
+                    listEl.classList.add('hidden');
+                }
+            });
+
+            listEl.addEventListener('mousedown', (e) => {
+                const el = e.target.closest('[data-name]');
+                if (!el) return;
+                e.preventDefault();
+                input.value = el.dataset.name;
+                listEl.classList.add('hidden');
+                selectProductName(rowId, el.dataset.name);
+            });
+
+            input.addEventListener('blur', () => {
+                setTimeout(() => listEl.classList.add('hidden'), 150);
+            });
+        }
+
+        function selectProductName(rowId, name) {
+            const row = rows.find(r => r.id === rowId);
+            if (!row) return;
+            row.productName = name;
+
+            const matching = getProductsByName(name);
+            if (!matching.length) return;
+
+            const sizeContainer = document.getElementById(`sizeContainer_${rowId}`);
+
+            if (matching.length === 1) {
+                // Single product — auto-fill size and price without re-rendering
+                row.selectedProductId = matching[0].id;
+                row.size = matching[0].size || '';
+                row.unitPrice = matching[0].price || 0;
+
+                if (sizeContainer) {
+                    sizeContainer.innerHTML = `<input type="text" value="${row.size}" placeholder="Size / Variant"
+          oninput="updateRowField(${rowId},'size',this.value)">`;
+                }
+            } else {
+                // Multiple sizes — show a select
+                row.selectedProductId = '';
+                row.size = '';
+                row.unitPrice = 0;
+
+                if (sizeContainer) {
+                    sizeContainer.innerHTML = `<select id="sizeSelect_${rowId}" onchange="onSizeSelect(${rowId},this.value)">
+          <option value="">— Select Size —</option>
+          ${matching.map(p => `<option value="${p.id}">${p.size || '—'}</option>`).join('')}
+        </select>`;
+                }
+            }
+
+            // Update price input without full re-render
+            const priceInput = document.getElementById(`priceInput_${rowId}`);
+            if (priceInput) priceInput.value = row.unitPrice;
+
+            calcRow(rowId);
+        }
+
+        function onSizeSelect(rowId, productId) {
+            const row = rows.find(r => r.id === rowId);
+            if (!row || !productId) return;
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+            row.selectedProductId = productId;
+            row.size = product.size || '';
+            row.unitPrice = product.price || 0;
+
+            const priceInput = document.getElementById(`priceInput_${rowId}`);
+            if (priceInput) priceInput.value = row.unitPrice;
+
+            calcRow(rowId);
+        }
+
+        function updateRowField(rowId, field, value) {
+            const row = rows.find(r => r.id === rowId);
+            if (row) row[field] = value;
+        }
+
+        function calcRow(rowId) {
+            const row = rows.find(r => r.id === rowId);
+            if (!row) return;
+            row.total = (row.unitPrice || 0) * (row.qty || 1);
+            const el = document.getElementById(`rowTotal_${rowId}`);
+            if (el) el.textContent = formatCurrency(row.total);
+            updateSummary();
+        }
+
+        function updateSummary() {
+            const grandTotal = rows.reduce((s, r) => s + (r.total || 0), 0);
+            document.getElementById('grandTotalDisplay').textContent = formatCurrency(grandTotal);
+
+            const summaryList = document.getElementById('itemSummaryList');
+            const validRows = rows.filter(r => r.productName);
+
+            if (!validRows.length) {
+                summaryList.innerHTML = '<p class="text-muted" style="font-size:.85rem;text-align:center;padding:16px 0">No items added yet.</p>';
+                return;
+            }
+
+            summaryList.innerHTML = validRows.map(row => {
+                const badge = row.size ? `<span class="badge badge-gray" style="margin-left:4px">${row.size}</span>` : '';
+                return `<div class="summary-row" style="border-bottom:1px solid var(--border);padding:10px 0">
+        <span style="font-size:.85rem">${row.productName}${badge}<br>
+          <span class="text-muted" style="font-size:.77rem">${formatCurrency(row.unitPrice)} × ${row.qty}</span></span>
+        <span class="font-semibold" style="font-size:.92rem;color:var(--success)">${formatCurrency(row.total)}</span>
+      </div>`;
+            }).join('');
+        }
+
+        // ---- New Customer Inline ----
+        document.getElementById('newCustomerToggle').addEventListener('click', () => {
+            document.getElementById('newCustomerForm').classList.toggle('show');
+        });
+        document.getElementById('cancelNewCustomerBtn').addEventListener('click', () => {
+            document.getElementById('newCustomerForm').classList.remove('show');
+            ['nc_name', 'nc_location', 'nc_phone'].forEach(id => document.getElementById(id).value = '');
+        });
+        document.getElementById('saveNewCustomerBtn').addEventListener('click', () => {
+            const name = document.getElementById('nc_name').value.trim();
+            if (!name) { Toast.error('Customer name is required.'); return; }
+            const loc = document.getElementById('nc_location').value.trim();
+            const phone = document.getElementById('nc_phone').value.trim();
+
+            // Phone validation: if provided, must be exactly 10 digits
+            const phoneErr = document.getElementById('nc_phoneErr');
+            if (phoneErr) phoneErr.textContent = '';
+            if (phone) {
+                const digitsOnly = phone.replace(/\D/g, '');
+                if (digitsOnly.length !== 10) {
+                    if (phoneErr) phoneErr.textContent = 'Phone number must be exactly 10 digits.';
+                    Toast.error('Phone number must be exactly 10 digits.');
+                    return;
+                }
+            }
+
+            const nc = Storage.addCustomer({ name, location: loc, phone });
+            customers = Storage.getCustomers();
+            document.getElementById('customerInput').value = nc.name;
+            document.getElementById('customerIdHidden').value = nc.id;
+            document.getElementById('newCustomerForm').classList.remove('show');
+            ['nc_name', 'nc_location', 'nc_phone'].forEach(id => document.getElementById(id).value = '');
+            if (phoneErr) phoneErr.textContent = '';
+            Toast.success(`"${name}" added and selected!`);
+        });
+
+        // ---- Buttons ----
+        document.getElementById('addRowBtn').addEventListener('click', addRow);
+
+        document.getElementById('submitBillBtn').addEventListener('click', () => {
+            const billNo = document.getElementById('billNo').value.trim();
+            const billDate = document.getElementById('billDate').value;
+            const custId = document.getElementById('customerIdHidden').value;
+
+            document.getElementById('customerSelectErr').textContent = '';
+            if (!billNo) { Toast.error('Bill No. is required.'); return; }
+            if (!custId) { document.getElementById('customerSelectErr').textContent = 'Please select a customer from the list.'; return; }
+
+            const validRows = rows.filter(r => r.productName && (r.qty || 0) > 0);
+            if (!validRows.length) { Toast.error('Please add at least one product.'); return; }
+
+            const grandTotal = validRows.reduce((s, r) => s + (r.total || 0), 0);
+
+            const bill = {
+                id: Storage.genId(),
+                billNo,
+                customerId: custId,
+                createdAt: billDate ? new Date(billDate).toISOString() : new Date().toISOString(),
+                items: validRows.map(row => ({
+                    productId: row.selectedProductId,
+                    productName: row.productName,
+                    size: row.size || '',
+                    unitPrice: row.unitPrice,
+                    qty: row.qty,
+                    total: row.total
+                })),
+                grandTotal
+            };
+
+            Storage.addBill(bill);
+            submittedBill = bill;
+
+            Toast.success('Bill submitted successfully!');
+            document.getElementById('submitBillBtn').disabled = true;
+            document.getElementById('downloadPdfBtn').disabled = false;
+            document.getElementById('successBox').classList.remove('hidden');
+            document.getElementById('successBillNo').textContent = `Bill No: ${billNo} · Total: ${formatCurrency(grandTotal)}`;
+        });
+
+        document.getElementById('downloadPdfBtn').addEventListener('click', () => {
+            if (submittedBill) {
+                const cust = Storage.findCustomerById(submittedBill.customerId);
+                generatePDF(submittedBill, cust);
+            }
+        });
+
+        function resetBill() {
+            submittedBill = null;
+            rows = [];
+            document.getElementById('billNo').value = generateBillNo();
+            document.getElementById('billDate').value = new Date().toISOString().split('T')[0];
+            document.getElementById('customerInput').value = '';
+            document.getElementById('customerIdHidden').value = '';
+            document.getElementById('itemsContainer').innerHTML = '';
+            document.getElementById('noItemsMsg').style.display = 'block';
+            document.getElementById('submitBillBtn').disabled = false;
+            document.getElementById('downloadPdfBtn').disabled = true;
+            document.getElementById('successBox').classList.add('hidden');
+            document.getElementById('grandTotalDisplay').textContent = '₹0.00';
+            document.getElementById('itemSummaryList').innerHTML = '<p class="text-muted" style="font-size:.85rem;text-align:center;padding:16px 0">No items added yet.</p>';
+            addRow();
+        }
+
+        // ---- PDF ----
+        function generatePDF(bill, customer) {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+            const user = Auth.getUser();
+            const firmName = (user && user.firmName) ? user.firmName : (user ? user.name : 'Seller');
+            const W = 210;
+            const ML = 15;  // margin left
+            const MR = 15;  // margin right
+            const TW = W - ML - MR; // table width = 180
+
+            // --- Logo support ---
+            const logoData = Storage.get(Storage.KEYS.SESSION)?.logo || null;
+
+            // Header bar
+            doc.setFillColor(108, 99, 255);
+            doc.rect(0, 0, W, 40, 'F');
+            doc.setTextColor(255, 255, 255);
+            doc.setFontSize(20); doc.setFont('helvetica', 'bold');
+            doc.text('BizTrack', 15, 18);
+            doc.setFontSize(10); doc.setFont('helvetica', 'normal');
+            doc.text('Invoice / Bill Receipt', 15, 28);
+            doc.setFontSize(9);
+            doc.text('Bill No: ' + bill.billNo, W - 15, 18, { align: 'right' });
+            doc.text('Date: ' + formatDate(bill.createdAt), W - 15, 27, { align: 'right' });
+
+            // Seller block
+            let sellerY = 50;
+            doc.setTextColor(60, 50, 100);
+            doc.setFontSize(9); doc.setFont('helvetica', 'bold');
+            doc.text('From:', ML, sellerY);
+            doc.setFont('helvetica', 'normal');
+            sellerY += 7;
+            // If logo stored, draw it
+            if (logoData) {
+                try { doc.addImage(logoData, 'PNG', ML, sellerY, 18, 18); } catch (e) { }
+                doc.text(firmName, ML + 22, sellerY + 7);
+                if (user && user.name !== firmName) doc.text(user.name, ML + 22, sellerY + 14);
+            } else {
+                doc.text(firmName, ML, sellerY);
+                if (user && user.name !== firmName) doc.text(user.name, ML, sellerY + 7);
+            }
+
+            // Customer block
+            doc.setFont('helvetica', 'bold');
+            doc.text('Bill To:', W / 2 + 10, 50);
+            doc.setFont('helvetica', 'normal');
+            doc.text(customer ? customer.name : 'Customer', W / 2 + 10, 57);
+            if (customer && customer.location) doc.text(customer.location, W / 2 + 10, 64);
+            if (customer && customer.phone) doc.text('Ph: ' + customer.phone, W / 2 + 10, 71);
+
+            // Separator
+            doc.setDrawColor(200, 200, 230); doc.setLineWidth(0.4);
+            doc.line(ML, 80, W - MR, 80);
+
+            // Items table (NO footer row — we draw Grand Total manually)
+            const tableRows = (bill.items || []).map((item, idx) => [
+                String(idx + 1),
+                item.productName || '',
+                item.size || '-',
+                formatAmt(item.unitPrice),
+                String(item.qty),
+                formatAmt(item.total)
+            ]);
+
+            doc.autoTable({
+                startY: 86,
+                head: [['#', 'Product', 'Size', 'Unit Price', 'Qty', 'Amount']],
+                body: tableRows,
+                theme: 'striped',
+                styles: { fontSize: 9, cellPadding: 4, valign: 'middle', overflow: 'linebreak' },
+                headStyles: { fillColor: [108, 99, 255], textColor: [255, 255, 255], fontStyle: 'bold', fontSize: 9 },
+                columnStyles: {
+                    0: { cellWidth: 12, halign: 'center' },
+                    1: { cellWidth: 56, halign: 'left' },
+                    2: { cellWidth: 24, halign: 'center' },
+                    3: { cellWidth: 32, halign: 'right' },
+                    4: { cellWidth: 16, halign: 'center' },
+                    5: { cellWidth: 40, halign: 'right' },
+                },
+                alternateRowStyles: { fillColor: [248, 248, 255] },
+                margin: { left: ML, right: MR },
+                tableWidth: TW,
+            });
+
+            // ---- Grand Total box (drawn manually, no wrapping issues) ----
+            const gtY = doc.lastAutoTable.finalY;
+            doc.setFillColor(235, 232, 255);
+            doc.rect(ML, gtY, TW, 12, 'F');
+            doc.setDrawColor(200, 200, 230); doc.setLineWidth(0.3);
+            doc.rect(ML, gtY, TW, 12, 'S');
+            doc.setFont('helvetica', 'bold'); doc.setFontSize(11);
+            doc.setTextColor(50, 40, 120);
+            doc.text('Grand Total:', ML + TW - 80, gtY + 8);
+            doc.text(formatAmt(bill.grandTotal), ML + TW - 4, gtY + 8, { align: 'right' });
+
+            // Footer with firm name
+            const footY = gtY + 26;
+            doc.setFillColor(108, 99, 255);
+            doc.rect(0, footY, W, 14, 'F');
+            doc.setTextColor(255, 255, 255);
+            doc.setFontSize(9); doc.setFont('helvetica', 'italic');
+            doc.text('Thank you for your business! -- ' + firmName, W / 2, footY + 9, { align: 'center' });
+
+            doc.save(bill.billNo + '.pdf');
+            Toast.success('PDF invoice downloaded!');
+        }
+
+        // Global refs
+        window.removeRow = removeRow;
+        window.updateRowField = updateRowField;
+        window.calcRow = calcRow;
+        window.onSizeSelect = onSizeSelect;
+        window.resetBill = resetBill;
+
+        init();
+    </script>
+</body>
+
+</html>

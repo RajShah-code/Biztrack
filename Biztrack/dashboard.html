@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>Dashboard — BizTrack</title>
+    <link rel="shortcut icon" type="image/png" href="infrastructure.png">
+    <link rel="stylesheet" href="css/shared.css">
+</head>
+
+<body>
+
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+    <div class="app-shell">
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-logo">
+                <div class="logo-icon">📦</div>
+                <div class="logo-text">Biz<span>Track</span></div>
+            </div>
+            <nav class="sidebar-nav">
+                <span class="nav-label">Main</span>
+                <a href="dashboard.html" class="nav-link active">
+                    <span class="nav-icon">📊</span> Dashboard
+                </a>
+                <a href="products.html" class="nav-link">
+                    <span class="nav-icon">📦</span> Products
+                </a>
+                <a href="customers.html" class="nav-link">
+                    <span class="nav-icon">👥</span> Customers
+                </a>
+                <a href="billing.html" class="nav-link">
+                    <span class="nav-icon">🧾</span> Billing
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-chip">
+                    <div class="avatar" id="sidebar-avatar">?</div>
+                    <div class="user-info">
+                        <div class="user-name" id="sidebar-user-name">Loading…</div>
+                        <div class="user-role" id="sidebar-user-role"></div>
+                    </div>
+                </div>
+                <button class="btn btn-ghost w-full logout-btn" style="font-size:0.82rem">🚪 Log Out</button>
+            </div>
+        </aside>
+
+        <!-- MAIN -->
+        <div class="main-content">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button class="hamburger" id="hamburger">☰</button>
+                    <span class="page-title">Dashboard</span>
+                </div>
+                <div class="topbar-right">
+                    <button class="theme-toggle" title="Toggle theme">☀️</button>
+                </div>
+            </header>
+
+            <main class="page-content">
+                <!-- Welcome -->
+                <div class="page-header">
+                    <div>
+                        <h1 id="welcomeMsg">Welcome back!</h1>
+                        <p>Here's what's happening with your business today.</p>
+                    </div>
+                    <a href="billing.html" class="btn btn-primary">🧾 New Bill</a>
+                </div>
+
+                <!-- Stat Cards -->
+                <div class="stat-grid" id="statGrid">
+                    <div class="stat-card">
+                        <div class="stat-icon purple">📦</div>
+                        <div class="stat-info">
+                            <div class="stat-value" id="statProducts">0</div>
+                            <div class="stat-label">Products</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon green">👥</div>
+                        <div class="stat-info">
+                            <div class="stat-value" id="statCustomers">0</div>
+                            <div class="stat-label">Customers</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon amber">🧾</div>
+                        <div class="stat-info">
+                            <div class="stat-value" id="statBills">0</div>
+                            <div class="stat-label">Bills Created</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon blue">💰</div>
+                        <div class="stat-info">
+                            <div class="stat-value" id="statRevenue">₹0</div>
+                            <div class="stat-label">Total Revenue</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Bills -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Recent Bills</h2>
+                        <a href="billing.html" class="btn btn-sm btn-secondary">View All</a>
+                    </div>
+                    <div class="table-wrapper">
+                        <table id="recentBillsTable">
+                            <thead>
+                                <tr>
+                                    <th>Bill No.</th>
+                                    <th>Customer</th>
+                                    <th>Date</th>
+                                    <th>Items</th>
+                                    <th class="text-right">Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recentBillsBody">
+                                <tr>
+                                    <td colspan="5" class="empty-table">
+                                        <div class="empty-icon">🧾</div>
+                                        <p>No bills yet. <a href="billing.html" style="color:var(--accent)">Create your
+                                                first bill →</a></p>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Quick Links -->
+                <div
+                    style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;margin-top:20px">
+                    <a href="products.html" class="card"
+                        style="cursor:pointer;display:flex;align-items:center;gap:14px;text-decoration:none">
+                        <div class="stat-icon purple" style="flex-shrink:0">📦</div>
+                        <div>
+                            <div style="font-weight:600;font-size:.92rem">Manage Products</div>
+                            <div style="font-size:.8rem;color:var(--text-muted);margin-top:2px">Add, edit or remove
+                                products</div>
+                        </div>
+                    </a>
+                    <a href="customers.html" class="card"
+                        style="cursor:pointer;display:flex;align-items:center;gap:14px;text-decoration:none">
+                        <div class="stat-icon green" style="flex-shrink:0">👥</div>
+                        <div>
+                            <div style="font-weight:600;font-size:.92rem">Manage Customers</div>
+                            <div style="font-size:.8rem;color:var(--text-muted);margin-top:2px">View all customers &
+                                history</div>
+                        </div>
+                    </a>
+                    <a href="billing.html" class="card"
+                        style="cursor:pointer;display:flex;align-items:center;gap:14px;text-decoration:none">
+                        <div class="stat-icon amber" style="flex-shrink:0">🧾</div>
+                        <div>
+                            <div style="font-weight:600;font-size:.92rem">Create Bill</div>
+                            <div style="font-size:.8rem;color:var(--text-muted);margin-top:2px">Start a new billing
+                                session</div>
+                        </div>
+                    </a>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <div id="toast-container"></div>
+
+    <!-- Google Identity Services -->
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+
+    <script src="js/storage.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/ui.js"></script>
+    <script>
+        if (!Auth.guard()) throw new Error('not authed');
+        Theme.init();
+        Sidebar.init();
+        initSidebarUser();
+        guardPageshow();
+        Auth.ensureSync();
+
+        const user = Auth.getUser();
+        document.getElementById('welcomeMsg').textContent = `Welcome back, ${user.name.split(' ')[0]}!`;
+
+        // Stats
+        const stats = Storage.getStats();
+        document.getElementById('statProducts').textContent = stats.products;
+        document.getElementById('statCustomers').textContent = stats.customers;
+        document.getElementById('statBills').textContent = stats.bills;
+        document.getElementById('statRevenue').textContent = formatCurrency(stats.revenue);
+
+        // Recent Bills
+        const bills = Storage.getBills();
+        const customers = Storage.getCustomers();
+        const tbody = document.getElementById('recentBillsBody');
+
+        if (bills.length > 0) {
+            const recent = [...bills].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 8);
+            tbody.innerHTML = recent.map(b => {
+                const cust = customers.find(c => c.id === b.customerId);
+                return `<tr>
+        <td data-label="Bill No."><span class="badge badge-purple">${b.billNo}</span></td>
+        <td data-label="Customer">${cust ? cust.name : '\u2014'}</td>
+        <td data-label="Date">${formatDate(b.createdAt)}</td>
+        <td data-label="Items">${b.items ? b.items.length : 0} item${(b.items?.length || 0) !== 1 ? 's' : ''}</td>
+        <td data-label="Amount" class="text-right font-semibold text-success">${formatCurrency(b.grandTotal)}</td>
+      </tr>`;
+            }).join('');
+        }
+    </script>
+</body>
+
+</html>

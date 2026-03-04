@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>Customers — BizTrack</title>
+    <link rel="shortcut icon" type="image/png" href="infrastructure.png">
+    <link rel="stylesheet" href="css/shared.css">
+</head>
+
+<body>
+
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-logo">
+                <div class="logo-icon">📦</div>
+                <div class="logo-text">Biz<span>Track</span></div>
+            </div>
+            <nav class="sidebar-nav">
+                <span class="nav-label">Main</span>
+                <a href="dashboard.html" class="nav-link"><span class="nav-icon">📊</span> Dashboard</a>
+                <a href="products.html" class="nav-link"><span class="nav-icon">📦</span> Products</a>
+                <a href="customers.html" class="nav-link active"><span class="nav-icon">👥</span> Customers</a>
+                <a href="billing.html" class="nav-link"><span class="nav-icon">🧾</span> Billing</a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-chip">
+                    <div class="avatar" id="sidebar-avatar">?</div>
+                    <div class="user-info">
+                        <div class="user-name" id="sidebar-user-name">Loading…</div>
+                        <div class="user-role" id="sidebar-user-role"></div>
+                    </div>
+                </div>
+                <button class="btn btn-ghost w-full logout-btn" style="font-size:0.82rem">🚪 Log Out</button>
+            </div>
+        </aside>
+
+        <div class="main-content">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button class="hamburger" id="hamburger">☰</button>
+                    <span class="page-title" id="topbarTitle">Customers</span>
+                </div>
+                <div class="topbar-right">
+                    <button class="theme-toggle">☀️</button>
+                </div>
+            </header>
+
+            <main class="page-content">
+                <!-- LIST VIEW -->
+                <div id="listView">
+                    <div class="page-header">
+                        <div>
+                            <h1>Customers</h1>
+                            <p>Manage your customer directory and view order history.</p>
+                        </div>
+                        <button class="btn btn-primary" id="addCustomerBtn">+ Add Customer</button>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header" style="flex-wrap:wrap;gap:12px">
+                            <div class="search-bar">
+                                <span class="search-icon">🔍</span>
+                                <input type="text" id="customerSearch" placeholder="Search customers…">
+                            </div>
+                            <span class="text-muted" style="font-size:.85rem" id="customerCount"></span>
+                        </div>
+                        <div class="table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Name</th>
+                                        <th>Location</th>
+                                        <th>Phone</th>
+                                        <th>Bills</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="customerTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DETAIL VIEW -->
+                <div id="detailView" class="hidden">
+                    <div class="page-header">
+                        <div>
+                            <button class="btn btn-ghost btn-sm" onclick="showList()">← Back</button>
+                            <h1 id="detailName" style="margin-top:8px">Customer Name</h1>
+                            <p id="detailMeta" class="text-muted"></p>
+                        </div>
+                        <div class="btn-group">
+                            <button class="btn btn-secondary" id="detailEditBtn">✏️ Edit</button>
+                            <a href="billing.html" class="btn btn-primary" id="detailBillingBtn">🧾 New Bill</a>
+                        </div>
+                    </div>
+
+                    <div style="display:grid;grid-template-columns:1fr 2fr;gap:20px;flex-wrap:wrap" id="detailGrid">
+                        <!-- Customer Info Card -->
+                        <div class="card" style="align-self:start">
+                            <div class="card-header">
+                                <h2 class="card-title">Details</h2>
+                            </div>
+                            <div style="display:flex;flex-direction:column;gap:14px" id="detailInfo"></div>
+                        </div>
+                        <!-- Bills History -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h2 class="card-title">Billing History</h2>
+                                <span class="badge badge-purple" id="detailBillCount">0 bills</span>
+                            </div>
+                            <div class="table-wrapper">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Bill No.</th>
+                                            <th>Date</th>
+                                            <th>Items</th>
+                                            <th class="text-right">Total</th>
+                                            <th>PDF</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="detailBillsBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- ADD / EDIT CUSTOMER MODAL -->
+    <div class="modal-overlay" id="customerModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 class="modal-title" id="customerModalTitle">Add Customer</h3>
+                <button class="modal-close" onclick="Modal.close('customerModal')">✕</button>
+            </div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="c_name">Customer Name <span class="required">*</span></label>
+                    <input type="text" id="c_name" placeholder="e.g. Raj Kumar" maxlength="120">
+                    <span class="field-error" id="c_nameErr"></span>
+                </div>
+                <div class="form-group">
+                    <label for="c_location">Location / City</label>
+                    <input type="text" id="c_location" placeholder="e.g. Mumbai, Maharashtra" maxlength="200">
+                </div>
+                <div class="form-group">
+                    <label for="c_phone">Phone Number</label>
+                    <input type="tel" id="c_phone" placeholder="e.g. 9876543210" maxlength="10" pattern="[0-9]{10}">
+                    <span class="field-error" id="c_phoneErr"></span>
+                </div>
+                <div class="form-group">
+                    <label for="c_email">Email (optional)</label>
+                    <input type="email" id="c_email" placeholder="customer@email.com">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" onclick="Modal.close('customerModal')">Cancel</button>
+                <button class="btn btn-primary" id="saveCustomerBtn">Save Customer</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-container"></div>
+
+    <!-- Google Identity Services -->
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+
+    <script src="js/storage.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"
+        crossorigin="anonymous"></script>
+    <script>
+        if (!Auth.guard()) throw new Error('not authed');
+        Theme.init();
+        Sidebar.init();
+        initSidebarUser();
+        guardPageshow();
+        Auth.ensureSync();
+
+        let editingCustomerId = null;
+        let allCustomers = [];
+        let viewingCustomerId = null;
+
+        function loadCustomers() {
+            allCustomers = Storage.getCustomers();
+            renderCustomers(allCustomers);
+            document.getElementById('customerCount').textContent = `${allCustomers.length} customer${allCustomers.length !== 1 ? 's' : ''}`;
+        }
+
+        function renderCustomers(list) {
+            const tbody = document.getElementById('customerTableBody');
+            if (list.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6"><div class="empty-table"><div class="empty-icon">👥</div><p>No customers yet. Click "Add Customer" to get started.</p></div></td></tr>`;
+                return;
+            }
+            tbody.innerHTML = list.map((c, i) => `
+      <tr>
+        <td data-label="#" class="text-muted" style="font-size:.8rem">${i + 1}</td>
+        <td data-label="Name"><strong>${c.name}</strong></td>
+        <td data-label="Location">${c.location || '<span class="text-muted">—</span>'}</td>
+        <td data-label="Phone">${c.phone || '<span class="text-muted">—</span>'}</td>
+        <td data-label="Bills"><span class="badge badge-purple">${(c.billIds || []).length} bill${(c.billIds || []).length !== 1 ? 's' : ''}</span></td>
+        <td data-label="Actions">
+          <div class="btn-group">
+            <button class="btn btn-sm btn-secondary" onclick="openEdit('${c.id}')">✏️ Edit</button>
+            <button class="btn btn-sm btn-ghost" onclick="viewCustomer('${c.id}')">👁 View</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteCustomer('${c.id}', '${c.name.replace(/'/g, "\\'")}')">🗑️</button>
+          </div>
+        </td>
+      </tr>`).join('');
+        }
+
+        document.getElementById('customerSearch').addEventListener('input', function () {
+            const q = this.value.toLowerCase();
+            renderCustomers(allCustomers.filter(c =>
+                c.name.toLowerCase().includes(q) ||
+                (c.location || '').toLowerCase().includes(q) ||
+                (c.phone || '').includes(q)
+            ));
+        });
+
+        document.getElementById('addCustomerBtn').addEventListener('click', () => {
+            editingCustomerId = null;
+            document.getElementById('customerModalTitle').textContent = 'Add Customer';
+            ['c_name', 'c_location', 'c_phone', 'c_email'].forEach(id => document.getElementById(id).value = '');
+            document.getElementById('c_nameErr').textContent = '';
+            document.getElementById('saveCustomerBtn').textContent = 'Save Customer';
+            Modal.open('customerModal');
+        });
+
+        function openEdit(id) {
+            const c = allCustomers.find(x => x.id === id);
+            if (!c) return;
+            editingCustomerId = id;
+            document.getElementById('customerModalTitle').textContent = 'Edit Customer';
+            document.getElementById('c_name').value = c.name;
+            document.getElementById('c_location').value = c.location || '';
+            document.getElementById('c_phone').value = c.phone || '';
+            document.getElementById('c_email').value = c.email || '';
+            document.getElementById('c_nameErr').textContent = '';
+            document.getElementById('saveCustomerBtn').textContent = 'Save Changes';
+            Modal.open('customerModal');
+        }
+
+        document.getElementById('saveCustomerBtn').addEventListener('click', () => {
+            const name = document.getElementById('c_name').value.trim();
+            const location = document.getElementById('c_location').value.trim();
+            const phone = document.getElementById('c_phone').value.trim();
+            const email = document.getElementById('c_email').value.trim();
+
+            document.getElementById('c_nameErr').textContent = '';
+            document.getElementById('c_phoneErr').textContent = '';
+            if (!name) { document.getElementById('c_nameErr').textContent = 'Customer name is required.'; return; }
+
+            // Phone validation: if provided, must be exactly 10 digits
+            if (phone) {
+                const digitsOnly = phone.replace(/\D/g, '');
+                if (digitsOnly.length !== 10) {
+                    document.getElementById('c_phoneErr').textContent = 'Phone number must be exactly 10 digits.';
+                    return;
+                }
+            }
+
+            if (editingCustomerId) {
+                Storage.updateCustomer(editingCustomerId, { name, location, phone, email });
+                Toast.success('Customer updated!');
+            } else {
+                Storage.addCustomer({ name, location, phone, email });
+                Toast.success('Customer added!');
+            }
+            Modal.close('customerModal');
+            loadCustomers();
+            if (viewingCustomerId) viewCustomer(viewingCustomerId);
+        });
+
+        function deleteCustomer(id, name) {
+            const c = allCustomers.find(x => x.id === id);
+            const billCount = (c?.billIds || []).length;
+            const msg = billCount > 0
+                ? `"${name}" has ${billCount} bill${billCount > 1 ? 's' : ''} on record. Deleting will remove the customer but bills will remain in history.`
+                : `Are you sure you want to delete "${name}"?`;
+            Modal.confirm('Delete Customer', msg, () => {
+                Storage.deleteCustomer(id);
+                Toast.success('Customer deleted.');
+                loadCustomers();
+            });
+        }
+
+        function viewCustomer(id) {
+            const c = Storage.findCustomerById(id);
+            if (!c) return;
+            viewingCustomerId = id;
+
+            document.getElementById('detailName').textContent = c.name;
+            const meta = [c.location, c.phone, c.email].filter(Boolean).join(' · ');
+            document.getElementById('detailMeta').textContent = meta || 'No contact details';
+            document.getElementById('topbarTitle').textContent = c.name;
+
+            // Set billing link with pre-selected customer
+            document.getElementById('detailBillingBtn').href = `billing.html?cid=${id}`;
+
+            // Info panel
+            const info = document.getElementById('detailInfo');
+            info.innerHTML = [
+                ['👤', 'Name', c.name],
+                ['📍', 'Location', c.location || '—'],
+                ['📞', 'Phone', c.phone || '—'],
+                ['✉️', 'Email', c.email || '—'],
+                ['📅', 'Customer Since', formatDate(c.createdAt)],
+            ].map(([icon, label, val]) => `
+      <div style="display:flex;gap:12px;align-items:center">
+        <span style="font-size:1.1rem;width:24px">${icon}</span>
+        <div>
+          <div style="font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);font-weight:600">${label}</div>
+          <div style="font-size:.9rem;color:var(--text);font-weight:500">${val}</div>
+        </div>
+      </div>`).join('');
+
+            // Edit button
+            document.getElementById('detailEditBtn').onclick = () => openEdit(id);
+
+            // Bills
+            const bills = Storage.getBillsByCustomer(id).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+            document.getElementById('detailBillCount').textContent = `${bills.length} bill${bills.length !== 1 ? 's' : ''}`;
+
+            const billBody = document.getElementById('detailBillsBody');
+            if (bills.length === 0) {
+                billBody.innerHTML = `<tr><td colspan="5"><div class="empty-table"><div class="empty-icon">🧾</div><p>No bills yet for this customer.</p></div></td></tr>`;
+            } else {
+                billBody.innerHTML = bills.map(b => `
+        <tr>
+          <td><span class="badge badge-purple">${b.billNo}</span></td>
+          <td class="text-muted" style="font-size:.82rem">${formatDate(b.createdAt)}</td>
+          <td>${(b.items || []).length} item${(b.items || []).length !== 1 ? 's' : ''}</td>
+          <td class="text-right font-semibold text-success">${formatCurrency(b.grandTotal)}</td>
+          <td>
+            <button class="btn btn-sm btn-ghost" onclick="downloadBillPDF('${b.id}')">📄 PDF</button>
+          </td>
+        </tr>`).join('');
+            }
+
+            // Switch views
+            document.getElementById('listView').classList.add('hidden');
+            document.getElementById('detailView').classList.remove('hidden');
+
+            // Responsive grid fix
+            if (window.innerWidth < 768) {
+                document.getElementById('detailGrid').style.gridTemplateColumns = '1fr';
+            }
+        }
+
+        function showList() {
+            viewingCustomerId = null;
+            document.getElementById('topbarTitle').textContent = 'Customers';
+            document.getElementById('listView').classList.remove('hidden');
+            document.getElementById('detailView').classList.add('hidden');
+            loadCustomers();
+        }
+
+        function downloadBillPDF(billId) {
+            const bill = Storage.getBills().find(b => b.id === billId);
+            if (!bill) return;
+            const customer = Storage.findCustomerById(bill.customerId);
+            generatePDF(bill, customer);
+        }
+
+        function generatePDF(bill, customer) {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+            const user = Auth.getUser();
+            const firmName = (user && user.firmName) ? user.firmName : (user ? user.name : 'Seller');
+            const W = 210;
+            const ML = 15, MR = 15, TW = W - ML - MR;
+            const logoData = Storage.get(Storage.KEYS.SESSION)?.logo || null;
+
+            doc.setFillColor(108, 99, 255);
+            doc.rect(0, 0, W, 40, 'F');
+            doc.setTextColor(255, 255, 255);
+            doc.setFontSize(20); doc.setFont('helvetica', 'bold');
+            doc.text('BizTrack', 15, 18);
+            doc.setFontSize(10); doc.setFont('helvetica', 'normal');
+            doc.text('Invoice / Bill Receipt', 15, 28);
+            doc.setFontSize(9);
+            doc.text('Bill No: ' + bill.billNo, W - 15, 18, { align: 'right' });
+            doc.text('Date: ' + formatDate(bill.createdAt), W - 15, 27, { align: 'right' });
+
+            let sellerY = 50;
+            doc.setTextColor(60, 50, 100);
+            doc.setFontSize(9); doc.setFont('helvetica', 'bold');
+            doc.text('From:', ML, sellerY);
+            doc.setFont('helvetica', 'normal');
+            sellerY += 7;
+            if (logoData) {
+                try { doc.addImage(logoData, 'PNG', ML, sellerY, 18, 18); } catch (e) { }
+                doc.text(firmName, ML + 22, sellerY + 7);
+                if (user && user.name !== firmName) doc.text(user.name, ML + 22, sellerY + 14);
+            } else {
+                doc.text(firmName, ML, sellerY);
+                if (user && user.name !== firmName) doc.text(user.name, ML, sellerY + 7);
+            }
+
+            doc.setFont('helvetica', 'bold');
+            doc.text('Bill To:', W / 2 + 10, 50);
+            doc.setFont('helvetica', 'normal');
+            doc.text(customer ? customer.name : 'Customer', W / 2 + 10, 57);
+            if (customer && customer.location) doc.text(customer.location, W / 2 + 10, 64);
+            if (customer && customer.phone) doc.text('Ph: ' + customer.phone, W / 2 + 10, 71);
+
+            doc.setDrawColor(200, 200, 230); doc.setLineWidth(0.4);
+            doc.line(ML, 80, W - MR, 80);
+
+            const tableRows = (bill.items || []).map((item, idx) => [
+                String(idx + 1), item.productName || '', item.size || '-',
+                formatAmt(item.unitPrice), String(item.qty), formatAmt(item.total)
+            ]);
+
+            doc.autoTable({
+                startY: 86,
+                head: [['#', 'Product', 'Size', 'Unit Price', 'Qty', 'Amount']],
+                body: tableRows,
+                theme: 'striped',
+                styles: { fontSize: 9, cellPadding: 4, valign: 'middle', overflow: 'linebreak' },
+                headStyles: { fillColor: [108, 99, 255], textColor: [255, 255, 255], fontStyle: 'bold', fontSize: 9 },
+                columnStyles: {
+                    0: { cellWidth: 12, halign: 'center' },
+                    1: { cellWidth: 56, halign: 'left' },
+                    2: { cellWidth: 24, halign: 'center' },
+                    3: { cellWidth: 32, halign: 'right' },
+                    4: { cellWidth: 16, halign: 'center' },
+                    5: { cellWidth: 40, halign: 'right' },
+                },
+                alternateRowStyles: { fillColor: [248, 248, 255] },
+                margin: { left: ML, right: MR },
+                tableWidth: TW,
+            });
+
+            const gtY = doc.lastAutoTable.finalY;
+            doc.setFillColor(235, 232, 255);
+            doc.rect(ML, gtY, TW, 12, 'F');
+            doc.setDrawColor(200, 200, 230); doc.setLineWidth(0.3);
+            doc.rect(ML, gtY, TW, 12, 'S');
+            doc.setFont('helvetica', 'bold'); doc.setFontSize(11);
+            doc.setTextColor(50, 40, 120);
+            doc.text('Grand Total:', ML + TW - 80, gtY + 8);
+            doc.text(formatAmt(bill.grandTotal), ML + TW - 4, gtY + 8, { align: 'right' });
+
+            const footY = gtY + 26;
+            doc.setFillColor(108, 99, 255);
+            doc.rect(0, footY, W, 14, 'F');
+            doc.setTextColor(255, 255, 255);
+            doc.setFontSize(9); doc.setFont('helvetica', 'italic');
+            doc.text('Thank you for your business! -- ' + firmName, W / 2, footY + 9, { align: 'center' });
+
+            doc.save(bill.billNo + '.pdf');
+            Toast.success('PDF downloaded!');
+        }
+
+        window.openEdit = openEdit;
+        window.deleteCustomer = deleteCustomer;
+        window.viewCustomer = viewCustomer;
+        window.showList = showList;
+        window.downloadBillPDF = downloadBillPDF;
+
+        loadCustomers();
+    </script>
+</body>
+
+</html>
