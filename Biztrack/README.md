@@ -27,7 +27,7 @@
 ## 🗂️ Project Structure
 
 ```
-Deployable_V3/
+Biztrack/
 ├── index.html              # Landing / marketing page
 ├── login.html              # Google Sign-In page
 ├── signup.html             # Google Sign-Up page (same OAuth flow)
@@ -40,7 +40,7 @@ Deployable_V3/
 ├── manifest.json           # PWA manifest
 ├── robots.txt              # SEO robots config
 ├── ads.txt                 # Ads declarations
-├── styles.css              # (Legacy — not actively used)
+├── README.md
 │
 ├── css/
 │   ├── landing.css         # Styles for the landing page (index.html)
@@ -48,13 +48,11 @@ Deployable_V3/
 │   └── shared.css          # Shared styles for all protected pages
 │                            (sidebar, topbar, cards, tables, modals, etc.)
 │
-├── js/
-│   ├── storage.js          # Data layer — Google Drive API + local cache
-│   ├── auth.js             # Authentication — Google OAuth via GIS
-│   └── ui.js               # UI utilities — Toast, Modal, Sidebar, Theme,
-│                            Typeahead, formatting helpers
-│
-└── script.js               # (Legacy billing script — not actively used)
+└── js/
+    ├── storage.js          # Data layer — Google Drive API + local cache
+    ├── auth.js             # Authentication — Google OAuth via GIS
+    └── ui.js               # UI utilities — Toast, Modal, Sidebar, Theme,
+                             Typeahead, formatting helpers
 ```
 
 ---
@@ -263,31 +261,25 @@ User clicks "Sign in with Google"
 
 ### Configuration
 
-Open `js/auth.js` and replace the placeholder on **line 18**:
+To use your own Google Cloud project, set `GOOGLE_CLIENT_ID` near the top of `js/auth.js`:
 
 ```javascript
 const GOOGLE_CLIENT_ID = 'YOUR_CLIENT_ID.apps.googleusercontent.com';
 ```
 
-### Running Locally
+> The OAuth client ID is public by design — it identifies the app, it is not a secret.
 
-This is a **static site** — no build step, no Node.js, no bundler required.
+### Run locally
 
-1. Serve the folder with any HTTP server:
-   ```bash
-   # Using Python
-   python -m http.server 5500
+BizTrack is a static site: no build step and no dependencies. It must be served over HTTP (opening the HTML files with `file://` won't work with Google Sign-In).
 
-   # Using Node (npx)
-   npx serve .
+```bash
+npx serve -l 5500 .        # or: python -m http.server 5500
+```
 
-   # Using VS Code Live Server extension
-   # Right-click index.html → Open with Live Server
-   ```
+Then open `http://localhost:5500`.
 
-2. Open `http://localhost:5500` in your browser
-
-3. Make sure your OAuth Client ID has `http://localhost:5500` listed as an authorized JavaScript origin
+**Google Sign-In:** the OAuth client's **Authorized JavaScript origins** (Google Cloud Console → APIs & Services → Credentials) must include the exact local URL you use, e.g. `http://localhost:5500`. `localhost` and `127.0.0.1` count as different origins, and a different port needs its own entry. Otherwise sign-in fails with an `origin_mismatch` error.
 
 ### Deploying to Production
 
