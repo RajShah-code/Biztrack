@@ -181,36 +181,51 @@
         Sidebar.init();
         initSidebarUser();
         guardPageshow();
-        Auth.ensureSync();
 
-        const user = Auth.getUser();
-        document.getElementById('welcomeMsg').textContent = `Welcome back, ${user.name.split(' ')[0]}!`;
+        // Handle token expiry — show toast and redirect to login
+        document.addEventListener('biz:authExpired', () => {
+            Toast.error('Session expired. Please sign in again.');
+            setTimeout(() => Auth.logout(), 2000);
+        });
 
-        // Stats
-        const stats = Storage.getStats();
-        document.getElementById('statProducts').textContent = stats.products;
-        document.getElementById('statCustomers').textContent = stats.customers;
-        document.getElementById('statBills').textContent = stats.bills;
-        document.getElementById('statRevenue').textContent = formatCurrency(stats.revenue);
+        (async () => {
+            // Show loading placeholders while syncing from Drive
+            ['statProducts', 'statCustomers', 'statBills', 'statRevenue'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = '…';
+            });
 
-        // Recent Bills
-        const bills = Storage.getBills();
-        const customers = Storage.getCustomers();
-        const tbody = document.getElementById('recentBillsBody');
+            await Auth.ensureSync();
 
-        if (bills.length > 0) {
-            const recent = [...bills].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 8);
-            tbody.innerHTML = recent.map(b => {
-                const cust = customers.find(c => c.id === b.customerId);
-                return `<tr>
-        <td data-label="Bill No."><span class="badge badge-purple">${b.billNo}</span></td>
-        <td data-label="Customer">${cust ? cust.name : '\u2014'}</td>
-        <td data-label="Date">${formatDate(b.createdAt)}</td>
-        <td data-label="Items">${b.items ? b.items.length : 0} item${(b.items?.length || 0) !== 1 ? 's' : ''}</td>
-        <td data-label="Amount" class="text-right font-semibold text-success">${formatCurrency(b.grandTotal)}</td>
-      </tr>`;
-            }).join('');
-        }
+            const user = Auth.getUser();
+            document.getElementById('welcomeMsg').textContent = `Welcome back, ${user.name.split(' ')[0]}!`;
+
+            // Stats
+            const stats = Storage.getStats();
+            document.getElementById('statProducts').textContent = stats.products;
+            document.getElementById('statCustomers').textContent = stats.customers;
+            document.getElementById('statBills').textContent = stats.bills;
+            document.getElementById('statRevenue').textContent = formatCurrency(stats.revenue);
+
+            // Recent Bills
+            const bills = Storage.getBills();
+            const customers = Storage.getCustomers();
+            const tbody = document.getElementById('recentBillsBody');
+
+            if (bills.length > 0) {
+                const recent = [...bills].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 8);
+                tbody.innerHTML = recent.map(b => {
+                    const cust = customers.find(c => c.id === b.customerId);
+                    return `<tr>
+            <td data-label="Bill No."><span class="badge badge-purple">${b.billNo}</span></td>
+            <td data-label="Customer">${cust ? cust.name : '\u2014'}</td>
+            <td data-label="Date">${formatDate(b.createdAt)}</td>
+            <td data-label="Items">${b.items ? b.items.length : 0} item${(b.items?.length || 0) !== 1 ? 's' : ''}</td>
+            <td data-label="Amount" class="text-right font-semibold text-success">${formatCurrency(b.grandTotal)}</td>
+          </tr>`;
+                }).join('');
+            }
+        })();
     </script>
 </body>
 

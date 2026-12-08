@@ -14,7 +14,7 @@ const Auth = (() => {
     // ═══════════════════════════════════════════
     //  ⚙️  CONFIGURATION — SET YOUR CLIENT ID
     // ═══════════════════════════════════════════
-    const GOOGLE_CLIENT_ID = 'YOUR_CLIENT_ID.apps.googleusercontent.com';
+    const GOOGLE_CLIENT_ID = '949803182822-iq757si5pvfbdcuepifufn7pcc99rdav.apps.googleusercontent.com';
 
     // Scopes: profile + email + Drive appDataFolder
     const SCOPES = 'openid email profile https://www.googleapis.com/auth/drive.appdata';

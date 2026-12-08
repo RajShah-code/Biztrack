@@ -65,15 +65,24 @@ const Storage = (() => {
     return s ? s.accessToken : null;
   }
 
+  /** Dispatch a custom event so pages can react to auth expiry */
+  function _signalAuthExpired() {
+    document.dispatchEvent(new CustomEvent('biz:authExpired'));
+  }
+
   /** List files in appDataFolder, optionally filtered by name */
   async function _driveFind(fileName) {
     const token = _token();
     if (!token) return null;
     const q = encodeURIComponent(`name='${fileName}'`);
-    const res = await fetch(
-      `https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=${q}&fields=files(id,name)`,
-      { headers: { Authorization: `Bearer ${token}` } }
-    );
+    let res;
+    try {
+      res = await fetch(
+        `https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=${q}&fields=files(id,name)`,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+    } catch (e) { console.error('Drive find network error', e); return null; }
+    if (res.status === 401) { console.warn('Drive: token expired'); _signalAuthExpired(); return null; }
     if (!res.ok) { console.error('Drive find error', res.status); return null; }
     const data = await res.json();
     return data.files && data.files.length > 0 ? data.files[0] : null;
@@ -83,10 +92,14 @@ const Storage = (() => {
   async function _driveRead(fileId) {
     const token = _token();
     if (!token) return null;
-    const res = await fetch(
-      `https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`,
-      { headers: { Authorization: `Bearer ${token}` } }
-    );
+    let res;
+    try {
+      res = await fetch(
+        `https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+    } catch (e) { console.error('Drive read network error', e); return null; }
+    if (res.status === 401) { console.warn('Drive: token expired'); _signalAuthExpired(); return null; }
     if (!res.ok) { console.error('Drive read error', res.status); return null; }
     return res.json();
   }

@@ -131,7 +131,12 @@
         Sidebar.init();
         initSidebarUser();
         guardPageshow();
-        Auth.ensureSync();
+
+        // Handle token expiry
+        document.addEventListener('biz:authExpired', () => {
+            Toast.error('Session expired. Please sign in again.');
+            setTimeout(() => Auth.logout(), 2000);
+        });
 
         let editingId = null;
         let allProducts = [];
@@ -233,7 +238,11 @@
         window.openEdit = openEdit;
         window.deleteProduct = deleteProduct;
 
-        loadProducts();
+        // Await sync before rendering products
+        (async () => {
+            await Auth.ensureSync();
+            loadProducts();
+        })();
     </script>
 </body>
 

@@ -1,0 +1,160 @@
+/* =============================================
+   BIZTRACK — LEGAL PAGES (Privacy Policy, Terms)
+   ============================================= */
+
+.legal-page {
+    padding: 120px 0 80px;
+    min-height: 70vh;
+}
+
+/* Header */
+.legal-header {
+    text-align: center;
+    margin-bottom: 56px;
+}
+
+.legal-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 16px;
+    background: rgba(108, 99, 255, 0.12);
+    border: 1px solid rgba(108, 99, 255, 0.3);
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #a5a0ff;
+    margin-bottom: 20px;
+}
+
+.legal-header h1 {
+    font-size: clamp(2rem, 4vw, 2.8rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: #fff;
+    margin-bottom: 12px;
+}
+
+.legal-updated {
+    font-size: 0.85rem;
+    color: var(--muted);
+}
+
+/* Body */
+.legal-body {
+    max-width: 780px;
+    margin: 0 auto;
+}
+
+.legal-section {
+    margin-bottom: 40px;
+    padding-bottom: 32px;
+    border-bottom: 1px solid rgba(46, 50, 72, 0.5);
+}
+
+.legal-section:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+}
+
+.legal-section h2 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 14px;
+    letter-spacing: -0.01em;
+}
+
+.legal-section p {
+    font-size: 0.92rem;
+    color: var(--muted);
+    line-height: 1.8;
+    margin-bottom: 12px;
+}
+
+.legal-section p:last-child {
+    margin-bottom: 0;
+}
+
+.legal-section ul {
+    list-style: none;
+    padding: 0;
+    margin: 12px 0;
+}
+
+.legal-section ul li {
+    position: relative;
+    padding-left: 24px;
+    margin-bottom: 10px;
+    font-size: 0.92rem;
+    color: var(--muted);
+    line-height: 1.7;
+}
+
+.legal-section ul li::before {
+    content: '›';
+    position: absolute;
+    left: 6px;
+    top: 0;
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 1.1rem;
+}
+
+.legal-section a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    transition: color 0.2s;
+}
+
+.legal-section a:hover {
+    color: #a5a0ff;
+}
+
+.legal-section code {
+    background: rgba(108, 99, 255, 0.1);
+    border: 1px solid rgba(108, 99, 255, 0.2);
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    color: #a5a0ff;
+    font-family: 'Courier New', monospace;
+}
+
+.legal-section strong {
+    color: var(--text);
+    font-weight: 600;
+}
+
+/* Contact highlight */
+.legal-contact {
+    display: inline-block;
+    padding: 12px 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 0.92rem;
+    margin-top: 4px;
+}
+
+.legal-contact a {
+    color: var(--accent);
+    font-weight: 600;
+}
+
+/* ── Responsive ── */
+@media (max-width: 640px) {
+    .legal-page {
+        padding: 100px 0 60px;
+    }
+
+    .legal-header {
+        margin-bottom: 40px;
+    }
+
+    .legal-section {
+        margin-bottom: 32px;
+        padding-bottom: 24px;
+    }
+}

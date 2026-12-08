@@ -36,6 +36,8 @@ Biztrack/
 ├── customers.html          # Customer directory (CRUD + billing history)
 ├── billing.html            # Bill creation with typeahead & PDF download
 ├── settings.html           # Account settings (firm name, logo, theme, delete)
+├── privacy-policy.html     # Privacy policy
+├── terms.html              # Terms of service
 ├── infrastructure.png      # App favicon / icon
 ├── manifest.json           # PWA manifest
 ├── robots.txt              # SEO robots config
@@ -45,6 +47,7 @@ Biztrack/
 ├── css/
 │   ├── landing.css         # Styles for the landing page (index.html)
 │   ├── auth.css            # Styles for login & signup pages
+│   ├── legal.css           # Styles for privacy policy & terms pages
 │   └── shared.css          # Shared styles for all protected pages
 │                            (sidebar, topbar, cards, tables, modals, etc.)
 │
